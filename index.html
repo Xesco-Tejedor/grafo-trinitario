@@ -18,6 +18,8 @@ button,.chip{font:inherit;font-size:12px;color:var(--txt);background:var(--panel
 button:active{transform:scale(.97)}.chip{display:inline-flex;align-items:center;gap:6px}
 .chip i{width:18px;height:0;border-top:3px solid;display:inline-block}.chip.off{opacity:.35}
 input[type=search]{font:inherit;font-size:13px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;width:150px}
+.chip input[type=color]{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}button.on{background:var(--amber);color:#14100e;border-color:var(--amber);font-weight:700}
+body.transp{background-color:#fff;background-image:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0);background-size:20px 20px}html.transp{background:transparent}
 svg{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .node circle{stroke-width:2;cursor:pointer;filter:drop-shadow(0 0 8px rgba(255,184,0,.25))}
 .node text{fill:var(--txt);font-size:11px;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#14100e;stroke-width:3px}
@@ -42,7 +44,7 @@ a{color:var(--amber)}code{font-size:12px;background:#0e0a09;padding:1px 4px;bord
 <header>
 <h1>Grafo trinitario <small>TFM · preservación forense del software español de 8 bits · modelo propuesto para la BNE</small></h1>
 <div class="bar" id="filters" style="flex-wrap:wrap;overflow:visible"></div>
-<div class="bar" style="margin-top:6px"><input type="search" id="q" placeholder="Buscar…" aria-label="Buscar nodo" style="width:100px"><button id="reset">Recolocar</button><button id="exp">JSON-LD</button><button id="help">? Guía</button></div>
+<div class="bar" style="margin-top:6px"><input type="search" id="q" placeholder="Buscar…" aria-label="Buscar nodo" style="width:100px"><button id="reset">Recolocar</button><button id="exp">JSON-LD</button><button id="help">? Guía</button><label class="chip" for="bgc" title="Color de fondo del gráfico">Fondo <input type="color" id="bgc" value="#14100e" aria-label="Color de fondo"></label><button id="bgt" aria-pressed="false">Transparente</button><button id="png">PNG</button></div>
 </header>
 <svg id="svg" aria-label="Grafo semántico"><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg>
 <div id="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button><button id="zf" aria-label="Encajar">⌖</button></div>
@@ -138,6 +140,20 @@ document.getElementById("exp").onclick=()=>{const b=new Blob([JSON.stringify(jso
 const gd=document.getElementById("guide");help.onclick=()=>gd.classList.add("open");gok.onclick=()=>{gd.classList.remove("open");try{localStorage.setItem("gt-guide","1")}catch(e){}};
 layout();draw();fit();addEventListener("resize",()=>{layout();draw();fit()});
 try{if(!localStorage.getItem("gt-guide"))gd.classList.add("open")}catch(e){gd.classList.add("open")}
+
+(function(){const r=document.documentElement,c=document.getElementById("bgc"),t=document.getElementById("bgt");let tr=false;
+function ap(){if(tr){r.style.setProperty("--bg","transparent");document.body.classList.add("transp");r.classList.add("transp")}else{r.style.setProperty("--bg",c.value);document.body.classList.remove("transp");r.classList.remove("transp")}t.classList.toggle("on",tr);t.setAttribute("aria-pressed",tr);try{localStorage.setItem("grafoBg",JSON.stringify({c:c.value,t:tr}))}catch(e){}}
+try{const v=JSON.parse(localStorage.getItem("grafoBg")||"null");if(v){c.value=v.c;tr=!!v.t}}catch(e){}
+c.oninput=()=>{tr=false;ap()};t.onclick=()=>{tr=!tr;ap()};ap();
+document.getElementById("png").onclick=()=>{const sv=document.getElementById("svg"),cl=sv.cloneNode(true),W=sv.clientWidth,H=sv.clientHeight;
+const so=sv.querySelectorAll("*"),co=cl.querySelectorAll("*");const P=["fill","stroke","stroke-width","stroke-dasharray","opacity","font-size","font-family","text-anchor","paint-order","filter"];
+so.forEach((e,i)=>{const cs=getComputedStyle(e);let st="";P.forEach(p=>{st+=p+":"+cs.getPropertyValue(p)+";"});co[i].setAttribute("style",st)});
+cl.setAttribute("xmlns","http://www.w3.org/2000/svg");cl.setAttribute("width",W);cl.setAttribute("height",H);cl.removeAttribute("style");
+if(!tr){const b=document.createElementNS("http://www.w3.org/2000/svg","rect");b.setAttribute("width","100%");b.setAttribute("height","100%");b.setAttribute("fill",c.value);cl.insertBefore(b,cl.firstChild)}
+const img=new Image(),u="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(cl));
+img.onload=()=>{const k=2,cv=document.createElement("canvas");cv.width=W*k;cv.height=H*k;const x=cv.getContext("2d");x.scale(k,k);x.drawImage(img,0,0,W,H);cv.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="grafo-trinitario.png";a.click()})};img.src=u};
+})();
 </script>
 </body>
 </html>
+
